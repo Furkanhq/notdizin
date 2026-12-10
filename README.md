@@ -129,9 +129,9 @@ dosyada çalışır.
 
 ## Taranmış sayfalar ve el yazısı
 
-Mac'te kurulum gerekmez, sistemin metin tanıması kullanılır. İlk kullanımda hazırlanması yarım dakika
-kadar sürebilir. El yazısını da okur ama sözcüklerin yaklaşık üçte birini yanlış okuyabilir, formülleri
-çoğunlukla bozar. Windows ve Linux'ta
+Mac'te kurulum gerekmez, sistemin metin tanıması kullanılır. İlk kullanımda ve sistem önbelleğini
+temizledikten sonra hazırlanması yarım dakika kadar sürebilir. El yazısını da okur ama sözcüklerin
+yaklaşık üçte birini yanlış okuyabilir, formülleri çoğunlukla bozar. Windows ve Linux'ta
 [tesseract](https://tesseract-ocr.github.io/tessdoc/Installation.html) programını Türkçe dil paketiyle
 kurun. Slaytlardaki büyük resimlerin içindeki yazılar da okunur. Görüntüden okunan sayfalar tarama
 raporunda ve `durum` çıktısında yazar, çünkü hatalı harfler olabilir.

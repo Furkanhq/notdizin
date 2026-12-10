@@ -1,4 +1,5 @@
 import json
+import subprocess
 import sys
 
 import pytest
@@ -73,6 +74,18 @@ def test_a_mac_uses_vision_first(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "platform", "darwin")
     vision, _ = readers()
     assert vision("sayfa.png") == [TextBox("Entropi", 0.1, 0.2, 0.3, 0.25)]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the stand-in is a shell script")
+def test_a_mac_does_not_prepare_vision_several_times(tmp_path):
+    """It would do so for all processes that read their first page at the same time."""
+    program, log = tmp_path / "osascript", tmp_path / "log"
+    program.write_text(f"#!/bin/sh\necho on >> '{log}'\nsleep 0.2\necho off >> '{log}'\necho []\n")
+    program.chmod(0o755)
+    code = f"from notdizin import ocr; ocr._read_with_vision({str(program)!r}, '')"
+    processes = [subprocess.Popen([sys.executable, "-c", code]) for _ in range(3)]
+    assert [process.wait() for process in processes] == [0, 0, 0]
+    assert log.read_text().split() == ["on", "off"] * 3
 
 
 @pytest.mark.skipif(not readers(), reason="no text recognition on this computer")

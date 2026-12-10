@@ -14,7 +14,8 @@ import shutil
 import subprocess
 import sys
 from collections import defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager, suppress
 from functools import partial
 from itertools import pairwise
 from typing import NamedTuple
@@ -104,11 +105,33 @@ function run([path]) {
 }
 """
 _VISION_IS_GUESSING = 0.4  # it only answers 0.3, 0.5 or 1; drawings give many lines of 0.3
+_had_a_turn = False
 
 
 def _read_with_vision(program: str, picture: str) -> list[TextBox]:
-    lines = json.loads(_run([program, "-l", "JavaScript", "-e", _VISION, picture]))
+    with _in_turn():
+        lines = json.loads(_run([program, "-l", "JavaScript", "-e", _VISION, picture]))
     return [TextBox(*line) for sure, *line in lines if sure > _VISION_IS_GUESSING]
+
+
+@contextmanager
+def _in_turn() -> Iterator[None]:
+    """Let the processes of a scan read their first page one after the other.
+
+    Before its first use, and after the system has cleared its caches, a Mac prepares Vision for
+    half a minute. It does so again for every process that asks in the meantime.
+    """
+    global _had_a_turn
+    if _had_a_turn:
+        yield
+        return
+    _had_a_turn = True
+    import fcntl  # not on Windows
+
+    with open(__file__, "rb") as lock:  # any file that all processes know
+        with suppress(OSError):
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
 
 
 # --- tesseract ------------------------------------------------------------------------------------
