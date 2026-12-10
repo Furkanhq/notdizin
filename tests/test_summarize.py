@@ -903,7 +903,7 @@ def test_a_model_that_repeats_itself(store, ollama):
     ollama.answer = f"{PROCESS} [1]. " * 50 + f"{DEADLOCK} [2]."
     assert texts(ask(store, ollama, sentences=5)) == [f"{PROCESS}.", f"{DEADLOCK}."]
     options = ollama.requests[0][1]["options"]
-    assert 0 < options["num_predict"] < options["num_ctx"]  # Ollama alone would let it go on
+    assert 0 < options["num_predict"] <= options["num_ctx"]  # Ollama alone would let it go on
 
 
 def test_a_note_cannot_pose_as_the_prompt(index, ollama):

@@ -26,7 +26,7 @@ notlarınız bilgisayarınızdan çıkmaz.
 uv tool install git+https://github.com/Furkanhq/notdizin
 ```
 
-uv yerine [pipx](https://pipx.pypa.io/stable/installation/) de olur, o zaman Python 3.10 ya da daha
+uv yerine [pipx](https://pipx.pypa.io/) de olur, o zaman Python 3.10 ya da daha
 yenisi kurulu olmalı: `pipx install git+https://github.com/Furkanhq/notdizin`
 
 ## Kullanım
@@ -124,8 +124,9 @@ dosyada çalışır.
 - **Özet.** En çok bilgi veren cümleler seçilir ama yeniden yazılmaz, bu yüzden özette notlarınızda
   olmayan bir bilgi bulunmaz. Akıcı bir metin isterseniz özeti bilgisayarınızdaki bir
   [Ollama](https://ollama.com) modeline yazdırabilirsiniz:
-  `notdizin ozetle integral.pdf --ollama gemma3:4b`. Geçerli kaynak göstermeyen cümleler atılır, yine de
-  modelin yazdığını kaynağından denetleyin.
+  `notdizin ozetle integral.pdf --ollama gemma3:4b`. Denemelerde `qwen3:4b` daha doğru yazdı, ama ekran
+  kartı olmayan bir bilgisayarda uzun notlarda 10 dakikalık sınırı aşabilir. Geçerli kaynak göstermeyen
+  cümleler atılır, yine de modelin yazdığını kaynağından denetleyin.
 
 ## Taranmış sayfalar ve el yazısı
 

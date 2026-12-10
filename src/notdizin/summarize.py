@@ -52,7 +52,6 @@ from notdizin.topics import topic_key
 OLLAMA_URL = "http://127.0.0.1:11434"
 _OLLAMA_SECONDS = 600  # nothing arrives before the whole answer is written
 _CONTEXT_TOKENS = 8192  # Ollama silently cuts a longer prompt, its own default is smaller
-_ANSWER_TOKENS = 4096  # with the thoughts; a small model may repeat itself until it is stopped
 _PROMPT_CHARS = 14_000  # Turkish needs a token for every 2-3 characters; leaves room to answer
 
 _SEARCH_HITS = 20
@@ -795,7 +794,7 @@ def _chat(url: str, model: str, system: str, user: str) -> str:
         "options": {
             "temperature": 0,
             "num_ctx": _CONTEXT_TOKENS,
-            "num_predict": _ANSWER_TOKENS,
+            "num_predict": _CONTEXT_TOKENS,  # a small model may repeat itself until it is stopped
         },
     }
     request = urllib.request.Request(
