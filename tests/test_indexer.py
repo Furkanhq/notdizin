@@ -599,8 +599,12 @@ def eventually(condition):
 
 def test_interruption_before_the_topics_is_made_up_for(root, monkeypatch):
     write(root, "a.md", f"# Not\n\n## {TERM}\n\nMetin.")
+
+    def interrupt(_):
+        raise KeyboardInterrupt
+
     with monkeypatch.context() as patch, pytest.raises(KeyboardInterrupt):
-        patch.setattr(indexer, "assign_topics", lambda _: exec("raise KeyboardInterrupt"))
+        patch.setattr(indexer, "assign_topics", interrupt)
         scan(root)
 
     assert counts(scan(root)) == (0, 0, 0, 1)
