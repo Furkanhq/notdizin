@@ -180,7 +180,10 @@ _CHANGED_NOUNS = {
     "dip": "dibi dibin dibini dibine dibinde dibinden dibinin",
     "gok": "gogu gogun gogunu gogune gogunde gogunden gogunun",
     "kap": "kabi kabin kabini kabina kabinda kabindan kabinin",
+    "ret": "reddi reddin reddini reddine reddinde reddinden reddinin",
     "tat": "tadi tadin tadini tadina tadinda tadindan tadinin",
+    "tip": "tibbin tibbini tibba tibbina tibbinda tibbindan tibbinin",  # "tıbbi" is another word
+    "zit": "ziddi ziddin ziddini ziddina ziddinda ziddindan ziddinin",
 }
 
 
@@ -200,8 +203,10 @@ def _word(text: str) -> _Term:
         return _term(text, exact, ())
     key = topic_key(text)
     for noun, forms in _CHANGED_NOUNS.items():
-        if exact in (noun, *forms.split()):
+        if exact == noun:
             return _term(text, noun, [noun], forms.split())
+        if exact in forms.split():  # here the beginning "kap" would also find "kapı"
+            return _term(text, exact, (), [noun, *forms.split()])
     if prefixes and len(key) > 3:
         # Nouns that lose a vowel: metin for metni and the other way round
         prefixes += (key, *(stem for stem in short_stems(key) if len(stem) > 3))

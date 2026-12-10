@@ -461,8 +461,8 @@ def test_note_is_shown_with_numbered_lines(port):
 
 def test_nothing_in_a_note_becomes_part_of_the_page(root):
     lines = ["# Not", "", "<script>alert(1)</script> </pre> {lines} &lt;", '<img src="x">', "Son"]
-    write(root, "<b>&.md" if os.name != "nt" else "&.md", "\r\n".join(lines))
-    write(root, "eski.md", "\r".join(lines))  # the line breaks of old Macs
+    (root / ("<b>&.md" if os.name != "nt" else "&.md")).write_bytes("\r\n".join(lines).encode())
+    (root / "eski.md").write_bytes("\r".join(lines).encode())  # the line breaks of old Macs
     scan(root)
     with running(root) as port:
         for row in ask(port, "/api/belgeler").json:

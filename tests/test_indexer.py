@@ -489,6 +489,7 @@ def test_text_that_cannot_be_stored_fails_only_its_file(root, monkeypatch):
     assert [path for path, _ in report.failed] == ["text.md", "title.md"]
 
 
+@pytest.mark.skipif(os.name == "nt", reason="the stand-in is a shell script")
 def test_scanned_pdf_is_read_again_when_there_is_ocr(root, tmp_path, monkeypatch):
     """The warning tells people to install tesseract. Afterwards, a normal scan has to be enough."""
     write_scanned_pdf(root, "tarama.pdf")

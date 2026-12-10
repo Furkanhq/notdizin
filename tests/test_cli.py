@@ -456,7 +456,7 @@ def test_the_last_folder_is_named_when_it_is_gone(run, tmp_path):
     code, out, err = run("ara", "cümle")
     assert (code, out) == (2, "")
     assert "yerinde yok" in err
-    assert str((tmp_path / "Notlar").resolve()) in err
+    assert str((tmp_path / "Notlar").relative_to(tmp_path.parent)) in err
 
 
 def test_unread_files_are_listed_later(run, tmp_path):

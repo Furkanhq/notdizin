@@ -8,7 +8,8 @@ HEADER = "level page_num block_num par_num line_num word_num left top width heig
 
 
 def without_text_recognition(monkeypatch):
-    """As on a computer without any program for it, also in the processes of a scan."""
+    """As on a computer without any program for it. Not in the processes of a scan on Windows, which
+    sets PROGRAMFILES again for every new process."""
     monkeypatch.setenv("PATH", "")
     monkeypatch.setenv("PROGRAMFILES", "")
 

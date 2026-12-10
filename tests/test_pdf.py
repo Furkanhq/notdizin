@@ -520,6 +520,19 @@ def test_numbers_at_the_edge_that_do_not_count_the_pages_stay(convert):
     assert [blocks(page.markdown)[0] for page in pages] == [str(year) for year in years]
 
 
+def test_page_numbers_go_when_a_sheet_shows_two_pages(convert):
+    def sheet(number):
+        def draw(canvas):
+            paragraph(canvas, 130, FILLER)
+            write(canvas, 565, str(2 * number), size=9)
+            write(canvas, 565, str(2 * number + 1), size=9, x=340)
+
+        return draw
+
+    pages = convert(*map(sheet, range(6, 12))).pages
+    assert [page.markdown for page in pages] == [FILLER] * 6
+
+
 def test_worksheet_titles_in_bold_are_no_running_headers(convert):
     def page(number):
         def draw(canvas):
@@ -832,10 +845,40 @@ def test_tables_with_horizontal_rulings_only(convert):
     ]
 
 
-def test_table_whose_columns_are_as_wide_as_the_longest_word(convert):
-    """Excel leaves 1.5 points between the text and the lines."""
-    rows = [("Element", "Sembol", "Durum"), ("Hidrojen", "H", "gaz"), ("Lityum", "Li", "katı")]
-    rows += [("Berilyum", "Be", "katı"), ("Azot", "N", "gaz")]
+def test_table_whose_head_is_in_a_box(convert):
+    rows = [("Element", "Sayı"), ("Helyum", "2"), ("Bor", "5"), ("Neon", "10"), ("Argon", "18")]
+
+    def page(canvas):
+        canvas.rect(LEFT, HEIGHT - 120, 300, 20)
+        for row, cells in enumerate(rows):
+            rows_of(canvas, (114 + 20 * row, *cells), xs=(56, 210))
+        line(canvas, LEFT, 200, LEFT + 300, 200)
+
+    head, *body = ["| " + " | ".join(cells) + " |" for cells in rows]
+    assert convert(page).pages[0].markdown == "\n".join([head, "| --- | --- |", *body])
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        [
+            ("Element", "Sembol", "Durum"),
+            ("Hidrojen", "H", "gaz"),
+            ("Lityum", "Li", "katı"),
+            ("Berilyum", "Be", "katı"),
+            ("Azot", "N", "gaz"),
+        ],
+        [
+            ("Terim", "Tanım", "Örnek"),
+            ("eş anlamlı", "anlamları aynı sözcükler", "al ve kırmızı"),
+            ("zıt anlamlı", "anlamları zıt sözcükler", "uzun ve kısa"),
+            ("eş sesli", "yazılışı aynı sözcükler", "yüz ve yüz"),
+        ],
+    ],
+)
+def test_table_whose_columns_are_as_wide_as_the_longest_text(convert, rows):
+    """Excel leaves less than 2 points between the text and the lines."""
+    bottom = 60 + 15 * len(rows)
 
     def page(canvas):
         edges = [LEFT]
@@ -844,10 +887,10 @@ def test_table_whose_columns_are_as_wide_as_the_longest_word(convert):
             edges.append(edges[-1] + longest + 3.75)
         for row, cells in enumerate(rows):
             line(canvas, LEFT, 60 + 15 * row, edges[-1], 60 + 15 * row)
-            rows_of(canvas, (71 + 15 * row, *cells), xs=[x + 1.5 for x in edges], size=11)
-        line(canvas, LEFT, 135, edges[-1], 135)
+            rows_of(canvas, (71 + 15 * row, *cells), xs=[x + 1.875 for x in edges], size=11)
+        line(canvas, LEFT, bottom, edges[-1], bottom)
         for x in edges:
-            line(canvas, x, 60, x, 135)
+            line(canvas, x, 60, x, bottom)
 
     head, *body = ["| " + " | ".join(cells) + " |" for cells in rows]
     assert convert(page).pages[0].markdown == "\n".join([head, "| --- | --- | --- |", *body])

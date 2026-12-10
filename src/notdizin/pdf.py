@@ -1060,7 +1060,7 @@ def _ruled_tables(glyphs: list[_Glyph], grids: list[_Grid]) -> tuple[list[_Line]
 
 def _is_crossed(grid: _Grid, glyphs: list[_Glyph]) -> bool:
     """Does text run on across the columns? Then the rulings are underlines, colours or a chart."""
-    lines, crossed, narrow = set(), set(), set()
+    lines, crossed = set(), set()
     for a, b in pairwise(glyphs):
         size, middle = a.style.size, a.y - 0.3 * a.style.size
         if not grid.ys[0] < middle < grid.ys[-1]:
@@ -1069,10 +1069,12 @@ def _is_crossed(grid: _Grid, glyphs: list[_Glyph]) -> bool:
         if abs(a.y - b.y) > 0.1 * size or not -0.5 * size < b.x0 - a.x1 < _CELL_GAP * size:
             continue
         left, right = (a.x0 + a.x1) / 2, (b.x0 + b.x1) / 2
-        if any(left < r.at < right and r.start < middle < r.end for r in grid.vertical):
-            # A wide space between two words is as broad as the gap between full cells.
-            (crossed if b.x0 - a.x1 < 0.3 * size else narrow).add(round(a.y))
-    return len(crossed) > 0.05 * len(lines) or len(narrow) > 0.4 * len(lines)
+        inside = any(left < r.at < right and r.start < middle < r.end for r in grid.vertical)
+        # Two full cells can be as close as two words, but no other text is that close to a table.
+        outside = any(left < edge < right for edge in (grid.xs[0], grid.xs[-1]))
+        if outside or (inside and b.x0 - a.x1 < 0.3 * size):
+            crossed.add(round(a.y))
+    return len(crossed) > 0.05 * len(lines)
 
 
 def _grid_markdown(grid: _Grid, cells: dict[tuple[int, int], list[_Glyph]]) -> str:
@@ -1160,7 +1162,7 @@ def _cut_between_boxes(group: list[_Ruling], sides: list[_Ruling]) -> list[list[
             parts.append([a])
         parts[-1].append(b)
         was_box = is_box
-    return parts
+    return parts if len(parts) > 2 else [group]  # the head of a table can be a box, too
 
 
 def _cut_at_text(group: list[_Ruling], rows: list[list[_Line]], share: float) -> list[list]:
@@ -1565,10 +1567,10 @@ def _drop_margins(layouts: list[_Layout], body_size: float) -> None:
         for line in _margin_lines(layout):
             text = fold(line.text)
             number = _LONE_NUMBER.fullmatch(text)
-            if number and line.size < 1.5 * body_size:  # larger is the number of a chapter
+            if line.size < 1.15 * body_size and (number or not line.bold):
+                text = "#" if number else re.sub(r"\d+", "#", text)
+            elif number and line.size < 1.5 * body_size:  # larger is the number of a chapter
                 text = f"#{_value(number[1]) - page}"  # stays the same if it counts the pages
-            elif line.size < 1.15 * body_size and not line.bold:
-                text = re.sub(r"\d+", "#", text)
             margins.append((page, line, text))
     heights = {(text, page): line.y for page, line, text in margins}
     pages_with = Counter(text for text, _ in heights)

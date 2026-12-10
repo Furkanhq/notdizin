@@ -75,7 +75,7 @@ from notdizin.topics import chunk_mentions, topic_key
 
 # Raise it whenever _SCHEMA or a stored value changes, also by fold(), topic_key() and
 # extract_candidates(): files that stay the same are not read again.
-SCHEMA_VERSION = "1"
+SCHEMA_VERSION = "2"
 _BUSY_SECONDS = 10.0
 
 _SCHEMA = (
