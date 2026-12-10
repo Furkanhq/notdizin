@@ -17,12 +17,15 @@ the notes can be in Turkish or English.
 
 ## Install
 
-You need [git](https://git-scm.com/downloads) and
-[uv](https://docs.astral.sh/uv/getting-started/installation/), or pipx with Python 3.10 or newer:
+It runs on Windows, macOS and Linux. Install
+[uv](https://docs.astral.sh/uv/getting-started/installation/) first, then:
 
 ```bash
-uv tool install git+https://github.com/Furkanhq/notdizin
+uv tool install https://github.com/Furkanhq/notdizin/archive/main.zip
 ```
+
+`uv tool upgrade notdizin` moves to a newer version. `pipx install` with the same address works too and
+needs Python 3.10 or newer.
 
 ## Use
 

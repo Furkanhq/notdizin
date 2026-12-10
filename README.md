@@ -19,15 +19,17 @@ notlarınız bilgisayarınızdan çıkmaz.
 
 ## Kurulum
 
-[uv](https://docs.astral.sh/uv/getting-started/installation/) ve
-[git](https://git-scm.com/downloads) kuruluysa:
+Windows, macOS ve Linux'ta çalışır. Önce
+[uv](https://docs.astral.sh/uv/getting-started/installation/) kurun, sonra:
 
 ```bash
-uv tool install git+https://github.com/Furkanhq/notdizin
+uv tool install https://github.com/Furkanhq/notdizin/archive/main.zip
 ```
 
-uv yerine [pipx](https://pipx.pypa.io/) de olur, o zaman Python 3.10 ya da daha
-yenisi kurulu olmalı: `pipx install git+https://github.com/Furkanhq/notdizin`
+Yeni sürüme `uv tool upgrade notdizin` ile geçilir.
+
+uv yerine [pipx](https://pipx.pypa.io/) de olur, o zaman Python 3.10 ya da daha yenisi kurulu olmalı:
+`pipx install https://github.com/Furkanhq/notdizin/archive/main.zip`
 
 ## Kullanım
 
