@@ -1,0 +1,24 @@
+{
+  "topics": {
+    "analiz/integral.pdf": ["belirli integral", "Riemann toplamı", "analizin temel teoremi", "değişken değiştirme", "kısmi integrasyon", "genelleştirilmiş integral"],
+    "analiz/turev-ve-uygulamalari.md": ["türev", "zincir kuralı", "ortalama değer teoremi", "ekstremum problemleri", "L'Hôpital kuralı", "Newton yöntemi"],
+    "biyoloji/kalitim-ve-genetik.pdf": ["kalıtım", "popülasyon genetiği", "mayoz", "Mendel yasaları", "soyağacı", "Hardy-Weinberg dengesi"],
+    "hukuk/sozlesmenin-kurulmasi.pdf": ["sözleşme", "kesin hükümsüzlük", "muvazaa", "irade bozuklukları", "borçlunun temerrüdü", "zamanaşımı"],
+    "isletim-sistemleri/bellek-yonetimi.pdf": ["bellek yönetimi", "parçalanma", "sayfalama", "TLB", "sanal bellek", "sayfa değiştirme"],
+    "isletim-sistemleri/surecler-ve-zamanlama.md": ["süreç", "iş parçacığı", "bağlam değiştirme", "zamanlama", "semafor", "kilitlenme"],
+    "olasilik/kosullu-olasilik-ve-bayes.md": ["koşullu olasılık", "bağımsız olaylar", "olasılık ağacı", "toplam olasılık kuralı", "Bayes teoremi", "Monty Hall problemi"],
+    "olasilik/normal-dagilim.md": ["normal dağılım", "standart sapma", "z tablosu", "merkezi limit teoremi", "güven aralığı"],
+    "veri-yapilari/agaclar.md": ["ikili arama ağacı", "ağaç dolaşma", "AVL ağacı", "heap", "öncelik kuyruğu"],
+    "veri-yapilari/stacks-queues-hashing.md": ["stack", "queue", "hash table", "collision resolution", "load factor"]
+  },
+  "not_topics": [
+    "örnek", "çözümlü örnek", "örnek olay", "soru", "çözümlü sorular", "kendime sorular", "practice questions", "temel kavramlar",
+    "sık yapılan hatalar", "hangi soruda hangi formül", "final öncesi yapılacaklar", "diğer derslerle bağlantı", "birinci kısım", "ikinci kısım", "ders", "ders notları",
+    "bahar dönemi", "güz dönemi", "hafta", "sınav", "final", "hoca", "kural", "yöntem",
+    "sonuç", "durum", "zaman", "yol", "ilk", "ikinci", "tek", "yeni",
+    "büyük", "küçük", "genel", "basit", "yani", "yalnızca", "yaklaşık", "aynı",
+    "fazla", "yüzden", "örneğin", "böyle", "denir", "olur", "gerekir", "vardır",
+    "yazılır", "bulunur", "the", "every", "when", "with", "return", "def",
+    "self", "none", "text", "frac", "sqrt", "infty"
+  ]
+}

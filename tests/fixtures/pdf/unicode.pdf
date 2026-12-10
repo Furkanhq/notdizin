@@ -1,0 +1,48 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 420 300] /Contents 6 0 R /Resources << /Font << /F 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 271 >>
+stream
+/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /X def /CMapType 2 def 1 begincodespacerange <00> <ff> endcodespacerange 7 beginbfchar
+<80> <0308>
+<81> <0327>
+<82> <fb01>
+<83> <0645>
+<84> <0633>
+<86> <0628>
+<87> <d835dc65>
+endbfchar endcmap end end
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding /FirstChar 32 /LastChar 135 /Widths [500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 500 0 0 500 500 500 500 500 500] /ToUnicode 4 0 R >>
+endobj
+6 0 obj
+<< /Length 147 >>
+stream
+BT /F 10 Tf 40.000 250.000 Td (\113\157\200\163\201\145\040\202\153\151\162\040\050\203\204\206\051\040\142\145\163\155\145\154\145\040\207) Tj ET
+
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000240 00000 n 
+0000000562 00000 n 
+0000001128 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1326
+%%EOF

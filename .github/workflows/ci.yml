@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.10", "3.14"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+      # Metin tanıma testleri macOS'ta sistemin kendisiyle, Linux ve Windows'ta tesseract ile çalışır.
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -yq tesseract-ocr tesseract-ocr-tur
+      - if: runner.os == 'Windows'
+        run: |
+          choco install -y --no-progress tesseract
+          $tur = "https://github.com/tesseract-ocr/tessdata_fast/raw/main/tur.traineddata"
+          Invoke-WebRequest $tur -OutFile "$env:ProgramFiles\Tesseract-OCR\tessdata\tur.traineddata"
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -ra

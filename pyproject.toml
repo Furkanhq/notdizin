@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "notdizin"
+description = "PDF ve Markdown ders notlarını temiz Markdown'a çevirir, konularına göre etiketler, kaynak göstererek arar ve özetler"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Furkan Guven" }]
+keywords = ["pdf", "markdown", "turkish", "search", "lecture-notes", "fts5", "summarization"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Education",
+  "Natural Language :: Turkish",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Text Processing :: Indexing",
+]
+dependencies = ["pillow>=10", "pypdfium2>=5", "snowballstemmer>=2.2"]
+dynamic = ["version"]
+
+[project.scripts]
+notdizin = "notdizin.cli:main"
+
+[project.urls]
+Repository = "https://github.com/Furkanhq/notdizin"
+Issues = "https://github.com/Furkanhq/notdizin/issues"
+
+[dependency-groups]
+dev = ["pytest>=8", "reportlab>=4.2", "ruff>=0.8"]
+
+[tool.hatch.version]
+path = "src/notdizin/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/notdizin"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+# Kod blokları notun parçası; satır numaraları değişirse arama testleri bozulur.
+extend-exclude = ["examples/notlar"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+# Türkçe metinlerdeki ı, –, ’ gibi karakterler bilerek kullanılıyor.
+ignore = ["RUF001", "RUF002", "RUF003", "SIM905"]

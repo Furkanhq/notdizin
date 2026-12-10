@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>notdizin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23fdfdfe'/%3E%3Cpath d='M13 11h16v9H13z' fill='%23ffe957'/%3E%3Cpath d='M9 0v32' stroke='%23cf4f5b' stroke-width='2'/%3E%3Cpath d='M15 6h13M15 15.5h11M15 25h9' stroke='%231c2434' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* By day a page of an exercise book, at night the green board of the classroom.
+
+   Left of the margin line stands only where something is: page, line, letter of the index.
+   Every colour has one job. Pen: can be clicked. Marker: was searched for. Red: the margin line and
+   corrections. The notes are set in a serif, the words of the tool itself in a sans serif. */
+:root {
+  color-scheme: light dark;
+  --paper: #fdfdfe;
+  --ink: #1c2434;
+  --pencil: #5b6578;
+  --pen: #2340ad;
+  --red: #b4232f;
+  --line: #e9a9af;
+  --faint: #e9edf4;
+  --marker: #ffee6b;
+  --marked: inherit;
+  --notes: Charter, "Bitstream Charter", "Sitka Text", Cambria, "Noto Serif", "DejaVu Serif", serif;
+  --tool: Seravek, system-ui, sans-serif;
+  --code: ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --edge: .5rem;
+  --margin: 2.5rem;
+  --gap: 1.25rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #17231f;
+    --ink: #e7ebe3;
+    --pencil: #a2b0a7;
+    --pen: #a8ccf4;
+    --red: #f4a7a1;
+    --line: #8d4d50;
+    --faint: #31423b;
+    --marker: #5b5a2c;
+    --marked: #fdf0ae;
+  }
+}
+@media (min-width: 42rem) {
+  :root { --edge: 1.5rem; --margin: 6rem; --gap: 2.5rem; }
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--paper); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  position: relative;
+  max-width: 76rem;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 6rem var(--edge);
+  color: var(--ink);
+  font: 1.0625rem/1.6 var(--notes);
+  overflow-wrap: anywhere;
+}
+body::before { /* the margin line */
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(var(--edge) + var(--margin) + var(--gap) / 2);
+  border-left: 1px solid var(--line);
+}
+
+a, button { color: var(--pen); }
+a { text-decoration: none; }
+a:hover, button:hover { text-decoration: underline; text-underline-offset: .18em; }
+button { background: none; border: 0; font: inherit; text-align: start; cursor: pointer; }
+ul, ol { list-style: none; }
+:focus-visible { outline: 2px solid var(--pen); outline-offset: 3px; border-radius: 2px; }
+h1:focus { outline: none; } /* only so that a screen reader goes on reading there */
+mark {
+  margin: 0 -.15em;
+  padding: .05em .15em;
+  border-radius: .2em .35em .15em .4em;
+  background: var(--marker);
+  color: var(--marked);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+@media (forced-colors: active) { mark { background: Mark; color: MarkText; } }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* --- One line of the page: place, text, and what belongs beside it --- */
+
+.row {
+  display: grid;
+  grid-template-columns: var(--margin) minmax(0, 1fr);
+  column-gap: var(--gap);
+  align-items: baseline;
+}
+.place { grid-area: 1 / 1 / span 2; color: var(--pencil); text-align: end; line-height: 1.2; }
+.text, .side { grid-column: 2; min-width: 0; }
+.unit { display: block; font: .75rem/1.3 var(--tool); }
+.number { font-size: 1.125rem; font-variant-numeric: lining-nums; }
+@media (min-width: 42rem) {
+  .unit { display: inline; font-size: .875rem; }
+  .number { font-size: 1.375rem; }
+}
+@media (min-width: 70rem) {
+  .row { grid-template-columns: var(--margin) minmax(0, 42rem) minmax(0, 1fr); }
+  .side { grid-column: 3; }
+}
+
+/* --- Head of the page --- */
+
+header { margin-bottom: 2.5rem; row-gap: .25rem; }
+.brand { grid-column: 2; font-weight: 700; font-size: 1.125rem; }
+.brand a { color: var(--ink); }
+#search { position: relative; }
+#query {
+  width: 100%;
+  padding: .25rem 0 .35rem;
+  border: 0;
+  border-bottom: 2px solid var(--pencil);
+  border-radius: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: 1.5rem/1.3 var(--notes);
+  appearance: none;
+}
+#query:focus { border-color: var(--pen); box-shadow: 0 1px var(--pen); }
+#query::placeholder { color: var(--pencil); opacity: 1; }
+#query::-webkit-search-cancel-button {
+  width: 1rem;
+  height: 1rem;
+  margin-inline-start: .5rem;
+  background:
+    linear-gradient(45deg, transparent 46%, var(--pencil) 46% 54%, transparent 54%),
+    linear-gradient(-45deg, transparent 46%, var(--pencil) 46% 54%, transparent 54%);
+  cursor: pointer;
+  appearance: none;
+}
+kbd { display: none; }
+.bar { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; padding-top: .6rem; font: 1rem/1.6 var(--tool); }
+nav { display: flex; gap: 1.5rem; margin-inline-end: auto; }
+[aria-current="page"] { color: var(--ink); font-weight: 600; box-shadow: 0 2px var(--ink); }
+.choices { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
+.choice { display: flex; align-items: baseline; gap: .4rem; color: var(--pencil); }
+.choice::after { content: "▾"; margin-inline-start: -1.2rem; color: var(--pen); pointer-events: none; }
+select {
+  max-width: 11rem;
+  padding-inline-end: 1.2rem;
+  border: 0;
+  background: var(--paper);
+  color: var(--pen);
+  font: inherit;
+  text-overflow: ellipsis;
+  appearance: none;
+  field-sizing: content;
+  cursor: pointer;
+}
+@media (min-width: 42rem) {
+  header .brand { grid-column: 1; text-align: end; }
+  #query { font-size: 1.75rem; }
+}
+@media (hover: hover) and (pointer: fine) {
+  #query:placeholder-shown:not(:focus) + kbd {
+    display: block;
+    position: absolute;
+    inset: 50% .25rem auto auto;
+    padding: 0 .5rem;
+    border: 1px solid var(--pencil);
+    border-radius: .25rem;
+    color: var(--pencil);
+    font: .875rem/1.5 var(--tool);
+    transform: translateY(-55%);
+  }
+}
+
+/* --- Views --- */
+
+.intro { margin-bottom: 2rem; font: 1rem/1.5 var(--tool); color: var(--pencil); }
+h1 { color: var(--ink); font: 600 1.5rem/1.3 var(--notes); }
+.intro p { margin-top: .35rem; }
+h2, h3 { font-size: 1.1875rem; line-height: 1.35; }
+.title { vertical-align: top; color: var(--pen); font-weight: 700; } /* top: the first line counts */
+.above { color: var(--pencil); font-weight: 400; }
+.entry { margin-bottom: 2.25rem; scroll-margin: 2rem; }
+.source { font: .9375rem/1.5 var(--tool); color: var(--pencil); }
+.source b { color: var(--ink); font-weight: 400; }
+.passage { margin-top: .3rem; }
+.actions { display: flex; flex-wrap: wrap; column-gap: 1.5rem; margin-top: .3rem; font: .9375rem/1.6 var(--tool); }
+.side { font: .9375rem/1.5 var(--tool); color: var(--pencil); }
+.topics { display: flex; flex-wrap: wrap; column-gap: .35rem; font: .9375rem/1.6 var(--tool); }
+.topics li:not(:last-child)::after { content: ","; }
+.side .topics { margin-top: .25rem; }
+.warning { color: var(--red); }
+@media (min-width: 70rem) {
+  .side .topics { display: block; margin: 0; }
+  .side .topics li::after { content: none; }
+}
+@media (pointer: coarse) {
+  .actions a, .actions button, .topics a, nav a, select { display: inline-block; padding-block: .35rem; }
+}
+
+/* Waiting shows only when it takes long enough to be noticed. */
+main[aria-busy="true"] > * { opacity: .5; transition: opacity .1s .25s; }
+main:empty::before {
+  content: "Yükleniyor…";
+  margin-inline-start: calc(var(--margin) + var(--gap));
+  color: var(--pencil);
+  font: 1rem var(--tool);
+  animation: late 0s .4s backwards;
+}
+@keyframes late { from { visibility: hidden; } }
+
+/* the index */
+.letter { margin-bottom: 1.1rem; }
+.letter .number { color: var(--ink); }
+.letter ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); column-gap: 2rem; }
+.letter li { padding-inline-start: 1rem; text-indent: -1rem; }
+.count { color: var(--pencil); font: .875rem var(--tool); }
+@media (min-width: 70rem) {
+  .letter .text { grid-column: 2 / -1; }
+}
+
+/* documents by course */
+.course .place { grid-area: auto / 2; margin-bottom: .5rem; text-align: start; }
+.course h2 { font: 1rem/1.4 var(--tool); }
+@media (min-width: 42rem) {
+  .course .place { grid-area: 1 / 1; text-align: end; }
+}
+
+/* a passage with all its Markdown */
+.passage > * + *, blockquote > * + * { margin-top: .6rem; }
+.passage li + li, .passage li > * + * { margin-top: .2rem; }
+.passage ul, .passage ol { padding-inline-start: 1.4rem; }
+.passage ul { list-style: disc; }
+.passage ol { list-style: decimal; }
+code, pre { font: .875em/1.5 var(--code); }
+pre { overflow-x: auto; padding: .6rem .8rem; background: var(--faint); border-radius: .25rem; }
+blockquote { padding-inline-start: 1rem; color: var(--pencil); font-style: italic; }
+.wide { overflow-x: auto; }
+table { border-collapse: collapse; font-size: .9375em; line-height: 1.45; overflow-wrap: normal; }
+th, td { padding: .3rem 1.5rem .3rem 0; text-align: start; vertical-align: top; border-bottom: 1px solid var(--faint); }
+
+/* a summary */
+.sentence { margin-bottom: 1.1rem; white-space: pre-line; } /* a short list is quoted as a whole */
+.ref { font: .8125em var(--tool); white-space: nowrap; }
+</style>
+</head>
+<body>
+<header class="row">
+  <p class="brand"><a href="/">notdizin</a></p>
+  <div class="text">
+    <form id="search" role="search">
+      <input id="query" type="search" aria-label="Notlarda ara" placeholder="Notlarda ara" maxlength="300"
+        autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <kbd aria-hidden="true">/</kbd>
+    </form>
+    <div class="bar">
+      <nav aria-label="Listeler"><a href="/">Konular</a> <a href="/?liste=belgeler">Belgeler</a></nav>
+      <div class="choices">
+        <label class="choice">Ders <select id="course"><option>Tümü</option></select></label>
+        <label class="choice">Konu <select id="topic"><option>Tümü</option></select></label>
+      </div>
+    </div>
+  </div>
+</header>
+<main></main>
+<noscript>Bu sayfa JavaScript olmadan çalışmaz.</noscript>
+<p id="news" class="unseen" role="status"></p>
+<script>
+"use strict";
+
+const $ = (selector) => document.querySelector(selector);
+const main = $("main"), news = $("#news"), input = $("#query");
+const courseSelect = $("#course"), topicSelect = $("#topic");
+
+/** Make an element. Strings among the children become text, never HTML. */
+function el(tag, attributes = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    if (typeof value === "function") node.addEventListener(name, value);
+    else if (value != null) node.setAttribute(name, value);
+  }
+  node.append(...children.flat(9).filter((child) => child != null));
+  return node;
+}
+
+// --- State ---------------------------------------------------------------------------------------
+// Everything that is shown follows from the address: q (search), ders, konu, liste=belgeler,
+// ozet (what to summarise), cumle (its length), adet (number of results).
+
+const readState = () => Object.fromEntries(new URLSearchParams(location.search));
+
+function queryString(parts) {
+  const given = Object.entries(parts).filter(([, value]) => value != null);
+  return given.length ? `?${new URLSearchParams(given)}` : "";
+}
+
+const address = (parts) => `/${queryString(parts)}`;
+
+/** Go to another state. While somebody types, the steps in between do not fill up the history. */
+function go(parts, {typing = false, toHeading = false} = {}) {
+  if (typing && history.state?.typing) {
+    history.replaceState({typing}, "", address(parts));
+  } else {
+    rememberPlace();
+    history.pushState({typing}, "", address(parts));
+  }
+  return show({typing, toHeading});
+}
+
+const controls = () => [...main.querySelectorAll("a, button, select")];
+const passages = () => [...main.querySelectorAll("h2 button")];
+
+/** For the way back: where somebody was, and which passages were opened. */
+const rememberPlace = () => history.replaceState({
+  ...history.state, scroll: scrollY, focus: controls().indexOf(document.activeElement),
+  open: passages().map(({ariaExpanded}) => ariaExpanded === "true"),
+}, "");
+
+async function api(name, parts, signal) {
+  let response, answer;
+  try {
+    response = await fetch(`/api/${name}${queryString(parts)}`, {signal});
+    answer = await response.json();
+  } catch (error) {
+    if (signal.aborted) throw error;
+    throw new Error("notdizin yanıt vermiyor. Terminalde kapandıysa yeniden başlatın: notdizin web");
+  }
+  if (!response.ok) throw Object.assign(new Error(answer.error), {status: response.status});
+  return answer;
+}
+
+let current = new AbortController();
+
+/** Show what the address says. The first `keep` entries stay as they are, opened passages too. */
+async function show({typing = false, toHeading = false, scroll = 0, focus, open = [], keep = 0} = {}) {
+  current.abort();  // an answer to an older question must not replace a newer one
+  current = new AbortController();
+  const {signal} = current;
+  const state = readState();
+  const page = pageFor(state);
+  if (!typing) input.value = state.q ?? "";
+  markPlace(page, state.ders);
+  main.setAttribute("aria-busy", "true");
+  let nodes;
+  try {
+    // Courses and topics: for the index and for the choices, which stay the same while somebody types.
+    const lists = typing && page !== indexPage && courseSelect.length > 1 ? null
+      : Promise.all([api("durum", {}, signal), api("konular", {ders: state.ders}, signal)]);
+    [nodes] = await Promise.all([page(state, signal, lists), lists && fillChoices(state, lists)]);
+  } catch (error) {
+    nodes = problem(error, state);
+    scroll = keep = 0;
+  }
+  if (signal.aborted) return;
+  const [head, ...entries] = nodes;
+  entries.splice(0, keep, ...[...main.children].slice(1, 1 + keep));
+  main.replaceChildren(head, ...entries);
+  main.removeAttribute("aria-busy");
+  const heading = head.querySelector("h1");
+  document.title = `${heading.textContent} – notdizin`;
+  if (toHeading) heading.focus();
+  else news.textContent = heading.textContent;
+  if (keep) entries[keep]?.querySelector("a, button")?.focus();
+  passages().forEach((button, i) => open[i] && button.click());
+  controls()[focus]?.focus({preventScroll: true});
+  if (!typing) scrollTo(0, scroll);
+}
+
+function pageFor(state) {
+  if (state.ozet) return summaryPage;
+  if (state.liste) return documentsPage;
+  return state.q || state.konu ? resultsPage : indexPage;
+}
+
+function markPlace(page, ders) {
+  const [index, documents] = document.querySelectorAll("nav a");
+  index.href = address({ders});
+  index.ariaCurrent = page === indexPage ? "page" : null;
+  documents.href = address({liste: "belgeler", ders});
+  documents.ariaCurrent = page === documentsPage ? "page" : null;
+}
+
+async function fillChoices({ders, konu}, lists) {
+  const [{courses}, topics] = await lists;
+  fill(courseSelect, ders, courses.map(({name}) => name), courseName);
+  fill(topicSelect, konu, topics.map(({label}) => label).sort(byAlphabet));
+}
+
+/** What the address asks for is in the list even if the index does not have it any more. */
+function fill(select, wanted, values, nameOf = (value) => value) {
+  const all = wanted == null || values.includes(wanted) ? values : [wanted, ...values];
+  select.replaceChildren(
+    new Option("Tümü"), ...all.map((value) => new Option(nameOf(value), value, false, value === wanted)));
+}
+
+const chosen = (select) => (select.selectedIndex > 0 ? select.value : null);
+
+// --- Pieces of a page ----------------------------------------------------------------------------
+
+const byAlphabet = new Intl.Collator("tr", {numeric: true}).compare;
+const courseName = (name) => name || "Ana klasör";
+const counted = (number) => number.toLocaleString("tr");
+
+function row(tag, name, place, text, side) {
+  return el(
+    tag, {class: `row ${name}`},
+    el("div", {class: "place"}, place), el("div", {class: "text"}, text), side && el("div", {class: "side"}, side),
+  );
+}
+
+const unit = (text) => el("span", {class: "unit"}, text);
+const number = (text) => el("span", {class: "number"}, text);
+
+function placeOf({page, line}) {
+  return page ? [unit("sayfa "), number(page)] : [unit("satır "), number(line)];
+}
+
+const intro = (title, ...about) => row("div", "intro", null,
+  [el("h1", {tabindex: -1}, title), ...about.filter(Boolean).map((line) => el("p", {}, line))]);
+
+function problem({message, status}, {ders, ...state}) {
+  const wider = ders != null && el("a", {href: address(state)}, "Bütün derslerde göster");
+  const way = status < 500 ? wider : el("button", {click: () => show()}, "Yeniden dene");
+  return [intro("Gösterilemedi", el("span", {class: "warning"}, message), way)];
+}
+
+/** The address of an original. The server checks with the path that the number is still the same. */
+const fileAddress = (id, path) => `/belge/${id}/${path.split("/").map(encodeURIComponent).join("/")}`;
+
+/** A link to the place in the original that is cited, in a new tab. Plain text if a scan has just
+ *  removed the document. */
+function sourceLink({document_id: id, path, page, line, label}, name, kind) {
+  if (id == null) return name;
+  return el("a", {
+    class: kind, href: `${fileAddress(id, path)}#${page ? `page=${page}` : `satir-${line}`}`,
+    target: "_blank", rel: "noopener", "aria-label": name === label ? null : `${name} ${label}`,
+  }, name);
+}
+
+function copyButton(label, text) {
+  const button = el("button", {
+    async click() {
+      let answer = "Kopyalandı";
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        answer = "Kopyalanamadı";
+      }
+      button.textContent = news.textContent = answer;
+      setTimeout(() => { button.textContent = label; }, 2000);
+    },
+  }, label);
+  return button;
+}
+
+const topicLinks = (topics, ders) => el("ul", {class: "topics"},
+  topics.map((topic) => el("li", {}, el("a", {href: address({konu: topic, ders})}, topic))));
+
+// --- Index of topics -----------------------------------------------------------------------------
+
+async function indexPage({ders}, signal, lists) {
+  const [{stats, courses, root}, topics] = await lists;
+  if (!stats.documents) {
+    return [intro(`${root} klasöründe belge yok`,
+      "Klasöre PDF ya da Markdown dosyaları koyun, sonra yeniden tarayın: notdizin tara KLASÖR")];
+  }
+  const documents = ders == null ? stats.documents : courses.find(({name}) => name === ders)?.documents ?? 0;
+  const letters = new Map();
+  for (const topic of topics.sort((a, b) => byAlphabet(a.label, b.label))) {
+    const letter = firstLetter(topic.label);
+    letters.set(letter, [...letters.get(letter) ?? [], topic]);
+  }
+  return [
+    intro(`${counted(documents)} belgede ${counted(topics.length)} konu`,
+      "Sayı, konuyla ilgili kaç yer olduğunu gösterir."),
+    ...Array.from(letters, ([letter, entries]) => row("section", "letter", el("h2", {class: "number"}, letter),
+      el("ul", {}, entries.map(({label, chunks}) =>
+        el("li", {}, el("a", {href: address({konu: label, ders})}, label), " ", el("span", {class: "count"}, chunks)))))),
+  ];
+}
+
+function firstLetter(label) {
+  const letter = [...label][0].toLocaleUpperCase("tr");
+  return "ÇĞİÖŞÜ".includes(letter) ? letter : letter.normalize("NFD")[0];
+}
+
+// --- Documents -----------------------------------------------------------------------------------
+
+async function documentsPage({ders, konu}, signal) {
+  const documents = await api("belgeler", {ders, konu}, signal);
+  const courses = new Map();
+  for (const entry of documents) {
+    courses.set(entry.course, [...courses.get(entry.course) ?? [], documentEntry(entry, ders)]);
+  }
+  const filtered = ders != null || konu;
+  return [
+    intro(konu ? `“${konu}” konusunda ${documents.length} belge` : `${counted(documents.length)} belge`,
+      !documents.length && filtered && el("a", {href: address({liste: "belgeler"})}, "Bütün belgeleri göster")),
+    ...Array.from(courses, ([name, entries]) => row("section", "course", el("h2", {}, courseName(name)), entries)),
+  ];
+}
+
+function documentEntry({id, title, path, kind, pages, words, topics, warnings}, ders) {
+  const size = kind === "pdf" ? `${counted(pages)} sayfa` : `${counted(words)} sözcük`;
+  const summary = address({ozet: path, ders});  // a scanned PDF can be without a single word
+  return el(
+    "article", {class: "entry"},
+    el("h3", {}, words ? el("a", {class: "title", href: summary}, title) : title),
+    el("p", {class: "source"}, `${path}, ${size}`),
+    warnings.map((warning) => el("p", {class: "source warning"}, warning)),
+    topicLinks(topics, ders),
+    el("p", {class: "actions"}, words ? el("a", {href: summary}, "Özetle") : null,
+      el("a", {href: fileAddress(id, path), target: "_blank", rel: "noopener"}, "Belgeyi aç")),
+  );
+}
+
+// --- Results of a search, or all passages of a topic ---------------------------------------------
+
+const STEP = 20, MOST = 100;
+
+async function resultsPage({q, ders, konu, adet}, signal) {
+  const limit = Math.min(Number(adet) || STEP, MOST);
+  const {hits, suggestion, missing} = await api("ara", {q, ders, konu, limit}, signal);
+  const asked = suggestion ?? q;
+  const firstPartial = hits.findIndex((hit) => hit.partial);  // has only some of the words
+  const complete = firstPartial < 0 ? hits.length : firstPartial;
+  const about = [];
+  if (suggestion) about.push(`“${q}” notlarda geçmiyor, “${suggestion}” arandı.`);
+  if (!q && hits.length) about.push(complete === limit ? `İlk ${limit} yer gösteriliyor` : `Konuyla ilgili ${complete} yer`);
+  if (!hits.length) {
+    about.push(q ? "Daha az ya da daha genel sözcüklerle arayın." : "Bu konu burada geçmiyor.");
+    if (ders != null || (q && konu)) about.push(el("a", {href: address({q, konu: q ? null : konu})}, "Filtresiz ara"));
+  } else if (!(q && konu)) {
+    about.push(el("a", {href: address({ozet: asked ?? konu, ders})}, q ? "Bu aramayı özetle" : "Bu konuyu özetle"));
+  }
+
+  const words = asked && wordPattern(asked.replace(/["“”]/g, ""), hits);
+  const entries = hits.map((hit) => passage(hit, words, ders));
+  if (complete < hits.length) {
+    entries.splice(complete, 0, note(missing.length
+      ? `${missing.map((word) => `“${word}”`).join(", ")} notlarda geçmiyor. Aşağıdaki yerlerde öteki sözcükler geçiyor.`
+      : "Aşağıdaki yerlerde sözcüklerin yalnızca bir kısmı geçiyor."));
+  }
+  if (hits.length === MOST) {
+    entries.push(note(`En çok ${MOST} yer gösterilir. Aramayı daraltmak için sözcük ekleyin ya da ders seçin.`));
+  } else if (hits.length === limit) {
+    const shown = entries.length;
+    entries.push(note(el("button", {
+      click() {
+        history.replaceState(history.state, "", address({q, ders, konu, adet: limit + STEP}));
+        show({scroll: scrollY, keep: shown});
+      },
+    }, "Daha fazla göster")));
+  }
+  return [intro(q ? `“${asked}” için ${countOf(complete, hits.length, limit)}` : konu, ...about), ...entries];
+}
+
+function countOf(complete, all, limit) {
+  if (!complete) return all ? "tam sonuç yok" : "sonuç yok";
+  return complete === limit ? `ilk ${limit} sonuç` : `${complete} sonuç`;
+}
+
+const note = (content) => row("div", "entry source", null, content);
+
+function passage({document_id: id, title, text, snippet, topics, citation}, words, ders) {
+  const headings = [...citation.heading];
+  const heading = headings.pop() ?? title;
+  const above = headings.filter((name) => !name.startsWith(title) && !title.startsWith(name));
+  const short = () => el("p", {}, marked(snippet));
+  const content = el("div", {class: "passage"}, short());
+  let name = inline(heading, words, PLAIN), more;
+  if (snippet.includes("…") || text.includes("\n")) {  // otherwise the snippet is all there is
+    name = el("button", {class: "title", "aria-expanded": false, click: turn}, name);
+    // The same for the mouse. A keyboard or a screen reader has the heading already.
+    more = el("button", {click: turn, tabindex: -1, "aria-hidden": true}, "Tamamını göster");
+  }
+  function turn() {
+    const open = name.ariaExpanded !== "true";
+    name.ariaExpanded = open;
+    more.textContent = open ? "Kısalt" : "Tamamını göster";
+    content.replaceChildren(...(open ? markdown(text, words) : [short()]));
+  }
+  return row("article", "entry", placeOf(citation), [
+    el("h2", {}, above.map((upper) => el("span", {class: "above"}, inline(upper, words, PLAIN), " › ")), name),
+    el("p", {class: "source"}, title === heading ? null : el("b", {}, `${title} `), citation.path),
+    content,
+    el("p", {class: "actions"}, more, sourceLink({...citation, document_id: id}, "Kaynağı aç"),
+      copyButton("Kaynağı kopyala", citation.label)),
+  ], topicLinks(topics.slice(0, 5), ders));
+}
+
+/** A snippet: found words are between \u0002 and \u0003, neighbours are marked in one stroke. */
+const marked = (snippet) => snippet.replace(/\u0003(\s+)\u0002/g, "$1").split(/[\u0002\u0003]/)
+  .map((part, i) => (i % 2 ? el("mark", {}, part) : inline(part, null, PLAIN)));
+
+/** For headings and whole texts: what was typed, and all that is marked in a snippet, with any ending. */
+function wordPattern(typed, hits) {
+  const found = new Set([typed, ...hits.flatMap(({snippet}) => snippet.match(/(?<=\u0002)[^\u0003]+/g) ?? [])]);
+  const words = [...found].sort((a, b) => b.length - a.length).map((word) => word
+    .replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&")
+    .replace(/[pçtk]$/, (last) => ({p: "[pb]", ç: "[çc]", t: "[td]", k: "[kğ]"})[last])  // genetik, genetiği
+    .replace(/[iİ]/g, "[iİ]").replace(/[ıI]/g, "[ıI]")  // the flag i does not know that these belong together
+    + (word.length > 3 ? "\\p{L}*" : ""));
+  const any = `(?:${words.join("|")})`;
+  return new RegExp(`(?<![\\p{L}\\p{N}])(${any}(?:\\s+${any})*)(?![\\p{L}\\p{N}])`, "giu");
+}
+
+// --- Summary -------------------------------------------------------------------------------------
+
+async function summaryPage({ozet, ders, cumle}, signal) {
+  const {title, chunk_count: count, notes, sentences} = await api("ozet", {hedef: ozet, ders, cumle}, signal);
+  const labels = [...new Set(sentences.flatMap(({citations}) => citations.map(({label}) => label)))];
+  const sign = ({label}) => `[${labels.indexOf(label) + 1}]`;
+  const explained = new Set();
+  const entries = sentences.map(({text, citations}) => {
+    const first = citations.filter(({label}) => !explained.has(label));
+    first.forEach(({label}) => explained.add(label));
+    return row("li", "sentence", placeOf(citations[0]),
+      el("p", {}, inline(text, null, PLAIN), "\u00a0", citations.map((citation) => sourceLink(citation, sign(citation), "ref"))),
+      first.map((citation) => el("p", {}, `${sign(citation)} `, sourceLink(citation, citation.label))));
+  });
+  const copy = [
+    title, "", ...sentences.map(({text, citations}) => `${text} ${citations.map(sign).join(" ")}`),
+    "", "Kaynaklar", ...labels.map((label) => `${sign({label})} ${label}`),
+  ].join("\n");
+  const wanted = Number(cumle ?? 7);
+  const length = el("select", {change: () => go({ozet, ders, cumle: length.value}, {toHeading: true})},
+    [...new Set([3, 5, 7, 10, 15, 25, wanted])].sort((a, b) => a - b)
+      .map((n) => new Option(`${n} cümle`, n, false, n === wanted)));
+  return [
+    intro(`Özet: ${title}`, `${counted(count)} parçadan seçilen ${sentences.length} cümle, notlardaki hâliyle.`
+      + (sentences.length < wanted ? " Uygun başka cümle yok." : ""), ...notes,
+      el("span", {class: "actions"}, el("label", {class: "choice"}, "Uzunluk ", length),
+        copyButton("Özeti kopyala", copy))),
+    el("ol", {}, entries),
+  ];
+}
+
+// --- The Markdown of a passage -------------------------------------------------------------------
+
+const ITEM = /^(\s*)(?:[-*+•]|(\d{1,3})[.)])\s+/;
+const QUOTE = /^\s*> ?/;
+const RULE = /^\s*([-*_])(?:\s*\1){2,}\s*$/;
+// Code between ``` or ~~~, or a formula between $$ with nothing behind it. The end can be missing.
+const BLOCK = new RegExp([
+  "^\\s*(?:(`{3,}|~{3,})[^`\\n]*((?:\\n.*)*?)(?:\\n\\s*\\1.*|$)",
+  "\\$\\$((?:(?!\\$\\$)[^])*)(?:\\$\\$[ \\t]*(?=\\n|$)|$))",
+].join("|"));
+const ENDS_PARAGRAPH = /^\s*(?:$|`{3}|~{3}|\$\$|>|(?:[-*+•]|1[.)])\s)/;
+const isTable = (line, next = "") => line.includes("|") && /^[\s|:-]*-[\s|:-]*$/.test(next) && next.includes("|");
+
+function markdown(text, words) {
+  const lines = text.split("\n");
+  const nodes = [];
+  /** Remove the first line and the lines after it that belong to it. */
+  const take = (belongs) => {
+    let n = 1;
+    while (n < lines.length && belongs(lines[n], n)) n++;
+    return lines.splice(0, n);
+  };
+  while (lines.length) {
+    const line = lines[0];
+    const block = lines.join("\n").match(BLOCK);
+    if (!line.trim() || RULE.test(line)) {
+      lines.shift();
+    } else if (block) {
+      lines.splice(0, block[0].split("\n").length);
+      nodes.push(el("pre", {}, block[3]?.trim() ?? block[2].slice(1)));
+    } else if (QUOTE.test(line)) {
+      const quoted = take((next) => QUOTE.test(next)).map((next) => next.replace(QUOTE, ""));
+      nodes.push(el("blockquote", {}, markdown(quoted.join("\n"), words)));
+    } else if (isTable(line, lines[1])) {
+      nodes.push(table(take((next) => next.includes("|")), words));
+    } else if (ITEM.test(line)) {
+      const [, indent, numbered] = line.match(ITEM);
+      const inList = (next = "", previous = "") => {
+        const item = next.match(ITEM);
+        if (item) return item[1].length > indent.length || !item[2] === !numbered;  // 1. after - is a new list
+        return /^\s+\S/.test(next) || (next.trim() && previous.trim());
+      };
+      const items = take((next, n) => (next.trim() ? inList(next, lines[n - 1]) : inList(lines[n + 1])));
+      nodes.push(list(items, words));
+    } else {
+      const paragraph = take((next, n) => !ENDS_PARAGRAPH.test(next) && !isTable(next, lines[n + 1]));
+      nodes.push(el("p", {}, inline(paragraph.join(" "), words)));
+    }
+  }
+  return nodes;
+}
+
+function list(lines, words) {
+  const [, indent, start] = lines[0].match(ITEM);
+  const items = [];
+  let width = 0;
+  for (const line of lines) {
+    const marker = line.match(ITEM);
+    if (marker && marker[1].length <= indent.length) {
+      width = marker[0].length;
+      items.push([line.slice(width)]);
+    } else {
+      items.at(-1).push(line.replace(new RegExp(`^\\s{0,${width}}`), ""));
+    }
+  }
+  return el(start ? "ol" : "ul", {start}, items.map((item) => el("li", {}, markdown(item.join("\n"), words))));
+}
+
+function table([head, , ...body], words) {
+  const cells = (tag, line) => el("tr", {}, line.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/)
+    .map((cell) => el(tag, {}, inline(cell.trim().replaceAll("\\|", "|"), words))));
+  return el("div", {class: "wide"}, el("table", {},
+    /[^\s|]/.test(head) ? el("thead", {}, cells("th", head)) : null,
+    el("tbody", {}, body.map((line) => cells("td", line)))));
+}
+
+// Words can be in escaped brackets too: \[1\]. A formula has a sign or a command in it.
+const FORMULA = "(?=[^\\\\^_=]*(?:[\\^_=]|\\\\[^()\\[\\]]))(?:[^\\\\]|\\\\[^()\\[\\]])+";
+const MATH = [
+  "\\$\\$(?<block>[^$]+)\\$\\$",
+  `(?<latex>\\\\\\(${FORMULA}\\\\\\)|\\\\\\[${FORMULA}\\\\\\])`,
+  "\\$(?=\\S)(?<math>[^$]*[^\\s$])\\$(?!\\d)",
+];
+const PLAIN = new RegExp(MATH.join("|"), "gu");  // headings and sentences come without Markdown
+const INLINE = new RegExp([
+  "(?<br><br\\s*/?>)",  // the only way to break a line in a table
+  "(?<tick>`+)(?<code>.+?)\\k<tick>",
+  ...MATH,
+  "(?<image>!?)\\[(?<label>[^\\]]*)\\]\\((?<url>(?:[^\\s()]|\\([^\\s()]*\\))*)[^)]*\\)",
+  // Not behind a letter or a digit: 5*x + 3*y, a==b. An ending may follow (**süreç**ler), but not after _
+  "(?<![\\p{L}\\p{N}*_~=])(?<sign>\\*{1,3}|_{1,3}|~~|==)(?!\\s|\\k<sign>)(?<inner>.+?)(?<=\\S)\\k<sign>(?!(?<=_)[\\p{L}\\p{N}])",
+  "\\\\(?<escaped>[\\\\`*_{}\\[\\]()#+.!|~<>&$-])",
+  "&(?<entity>lt|gt);",
+].join("|"), "gu");
+const EMPHASIS = {"*": "em", "_": "em", "**": "strong", "__": "strong", "~~": "del", "==": "strong"};
+
+function inline(text, words, pattern = INLINE) {
+  const plain = (part) => (words ? part.split(words) : [part])
+    .map((piece, i) => (i % 2 ? el("mark", {}, piece) : piece));
+  const nodes = [];
+  let position = 0;
+  for (const match of text.matchAll(pattern)) {
+    const {br, code, block, math, latex, image, label, url, sign, inner, escaped, entity} = match.groups;
+    nodes.push(...plain(text.slice(position, match.index)));
+    position = match.index + match[0].length;
+    const literal = code ?? block ?? math ?? latex;
+    if (br) nodes.push(el("br"));
+    else if (literal) nodes.push(el("code", {}, plain(literal.trim())));
+    else if (sign) nodes.push(el(EMPHASIS[sign] ?? "strong", {}, inline(inner, words)));
+    else if (escaped) nodes.push(escaped);
+    else if (entity) nodes.push({lt: "<", gt: ">"}[entity]);
+    else if (image || !/^https?:/.test(url)) nodes.push(...inline(label, words));
+    else nodes.push(el("a", {href: url, target: "_blank", rel: "noopener"}, inline(label, words)));
+  }
+  return [...nodes, ...plain(text.slice(position))];
+}
+
+// --- Events --------------------------------------------------------------------------------------
+
+let pause;
+
+function search() {
+  clearTimeout(pause);
+  const {q, ders, konu} = readState();
+  const typed = input.value.trim() || undefined;
+  if (typed !== q) go({q: typed, ders, konu}, {typing: true});
+}
+
+input.addEventListener("input", () => {
+  clearTimeout(pause);
+  pause = setTimeout(search, 150);
+});
+$("#search").addEventListener("submit", (event) => {
+  event.preventDefault();
+  search();
+  history.replaceState({...history.state, typing: false}, "");  // the next search is a new step
+  if (matchMedia("(pointer: coarse)").matches) input.blur();  // puts the keyboard away
+});
+// The next search is a new step as well if somebody has been elsewhere on the page meanwhile.
+input.addEventListener("change", () => {
+  search();  // what has just been typed still belongs to the step before
+  history.replaceState({...history.state, typing: false}, "");
+});
+
+courseSelect.addEventListener("change", () => go({...readState(), ders: chosen(courseSelect), adet: null}));
+topicSelect.addEventListener("change", () => {
+  const {q, ders, liste} = readState();
+  go({q, ders, liste, konu: chosen(topicSelect)});
+});
+
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("a");
+  if (!link || link.target || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  go(Object.fromEntries(new URL(link.href).searchParams), {toHeading: true});
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.key === "/" && !event.target.matches("input, select")) {
+    event.preventDefault();
+    input.focus();
+    input.select();
+    scrollTo(0, 0);
+  }
+  // Up and down go from entry to entry, and between the first one and the search field.
+  const step = event.shiftKey ? 0 : {ArrowDown: 1, ArrowUp: -1}[event.key];
+  const entries = [...main.querySelectorAll(".entry:has(a, button)")];
+  const position = entries.findIndex((entry) => entry.contains(document.activeElement));
+  if (!step || (position < 0 && (event.target !== input || step < 0))) return;
+  event.preventDefault();
+  const next = entries[position + step] ?? (step < 0 ? $("#search") : null);
+  next?.querySelector("a, button, input").focus({preventScroll: true});
+  next?.scrollIntoView({block: "nearest"});
+});
+
+history.scrollRestoration = "manual";  // the browser would try it before the answer is there
+addEventListener("scrollend", rememberPlace);  // when the page is left, it is too late
+addEventListener("popstate", ({state}) => show({...state, typing: false}));
+input.focus({preventScroll: true});  // autofocus would scroll back to the field after a reload
+show({...history.state, typing: false});
+</script>
+</body>
+</html>
