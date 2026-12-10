@@ -159,9 +159,9 @@ def _parse(query: str) -> tuple[list[_Term], list[_Term]]:
         if found and (token["phrase"] or (token["minus"] and len(found) > 1)):
             terms = [_phrase(text)]
         elif number := _NUMBER.fullmatch(text):  # its digits stand together, but it may be missing
-            terms = [replace(_phrase(number[1]), is_phrase=False)]
+            terms = [_number(number[1])]
         else:
-            terms = [_word(word) for word in found]
+            terms = [_word(word, excluded=bool(token["minus"])) for word in found]
         (excluded if token["minus"] else wanted).extend(terms)
     content = [term for term in wanted if term.is_phrase or not is_stopword(term.text)]
     return list({term.query: term for term in content or wanted}.values()), excluded
@@ -171,6 +171,14 @@ def _phrase(text: str, end: str = _END) -> _Term:
     tokens = _WORD.findall(fold(text))
     pattern = _START + r"[\W_]+".join(tokens) + end
     return _Term(text, f'"{" ".join(tokens)}"', re.compile(pattern), is_phrase=True)
+
+
+def _number(text: str) -> _Term:
+    """A number, also with the unit directly behind it: 9,81 and 9,81m/s², but not 9,812."""
+    term = _phrase(text, r"(?!\d)")
+    longer = " OR ".join(f'{term.query[:-1]}{digit}"*' for digit in range(10))
+    query = f"({term.query} OR ({term.query}* NOT ({longer})))"
+    return replace(term, query=query, is_phrase=False)
 
 
 # Short nouns with another last letter in some cases, folded. "kab" as the beginning of a word would
@@ -197,7 +205,7 @@ _NOUN_ENDING = re.compile(
 )
 
 
-def _word(text: str) -> _Term:
+def _word(text: str, excluded: bool = False) -> _Term:
     exact, prefixes = search_forms(text)
     if len(exact) < 3 or is_stopword(text):
         return _term(text, exact, ())
@@ -210,10 +218,12 @@ def _word(text: str) -> _Term:
     if prefixes and len(key) > 3:
         # Nouns that lose a vowel: metin for metni and the other way round
         prefixes += (key, *(stem for stem in short_stems(key) if len(stem) > 3))
-    # As the beginning of a word, the short noun in "kanın" would find too much.
+    # As the beginning of a word, the short noun in "kanın" would find too much. "-posta" must not
+    # exclude what is about POS.
     has_noun = len(key) == 3 and len(exact) > 4 and exact.startswith(key) and not is_stopword(key)
-    nouns = [key] if has_noun and _NOUN_ENDING.fullmatch(exact, 3) else []  # no "dün" for "dünya"
-    return _term(text, exact, prefixes, nouns)
+    if has_noun and not excluded and _NOUN_ENDING.fullmatch(exact, 3):  # no "dün" for "dünya"
+        return _term(text, exact, prefixes, [key])
+    return _term(text, exact, prefixes)
 
 
 def _term(text: str, exact: str, prefixes: Iterable[str], whole: Iterable[str] = ()) -> _Term:
@@ -257,7 +267,7 @@ def _some(terms: list[_Term], query: str) -> str:
 _ENDINGS = re.compile(
     r"(?:[iu][lmnprs]|[iu]yor|[iu]c[iu]|[iu]nt[iu]|[ae][nr]|y?[ae]bil|y?[ae]c[ae][gk]|y?[ae]r[ae]k"
     r"|[dt][iu][gkr]?|n?[dt][ae]n?|l[ae][nrst]?|l[iu][gk]?|m[ae]k?|m[ae]l[iu]|m[iu][sz]|n[iu][nz]"
-    r"|s[ae]l?|s[iu]z?|c[aeiu]|y[ae]n?|ki|ken|[aeiu])*"
+    r"|s[ae]l?|s[iu]z?|c[aeiu]|y[ae]n?|ki|ken|(?<=m[ae])kt[ae]|[aeiu])*"
 )
 
 
@@ -274,10 +284,6 @@ def _known_part(store: Store, term: _Term) -> _Term:
     exact = fold(term.text)
     if term.is_phrase or store.match(term.query, limit=1):
         return term
-    if _NUMBER.fullmatch(exact):  # with the unit directly behind it: 9,81m/s², but not 9,812
-        longer = " OR ".join(f'{term.query[:-1]}{digit}"*' for digit in range(10))
-        query = f"({term.query}* NOT ({longer}))"
-        return replace(_phrase(term.text, r"(?!\d)"), query=query, is_phrase=False)
     if not exact.isalpha() or len(exact) > 30:
         return term
     for length in range(len(exact) - 1, 4, -1):
@@ -402,6 +408,8 @@ def _word_likeness(typed: str, found: str) -> float:
     word, other = tr_lower(typed), tr_lower(found)
     if word == other:
         return 1.0
+    if _NUMBER.fullmatch(word):  # 2,75 is the same as 2.75, but "2 + 75" is not
+        return 0.9 if word.replace(",", ".") == other.replace(",", ".") else 0.1
     if fold(word) == fold(other):  # sinir for sınır
         likeness = 0.9
     else:

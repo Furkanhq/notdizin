@@ -72,6 +72,7 @@ def unmarked(snippet):
         ("ret kararı", "Davanın reddine karar verildi"),
         ("uçlardaki", "Fiyat uçlarda oynar"),
         ("kullanmaktadır", "Kullanma kılavuzu"),
+        ("edilmektedir", "Kabul edilmez"),
         ("şekil 3.2'deki", "Şekil 3.2 Su döngüsü"),
         ("9,81 ivmesi", "Yerçekimi ivmesi 9,81m/s² alınır"),
         ("85,40", "Kişi başı fiyat: ₺85,40"),
@@ -147,6 +148,12 @@ def test_a_minus_inside_a_word_does_not_exclude(store):
     assert texts(search(store, "newton -Newton-Leibniz")) == ["Newton yöntemi"]
 
 
+def test_a_minus_excludes_nothing_but_the_word(store):
+    save(store, "not.md", "Kartla ödeme POS cihazıyla alınır", "Ödeme postayla gelir")
+
+    assert texts(search(store, "ödeme -posta")) == ["Kartla ödeme POS cihazıyla alınır"]
+
+
 def test_a_phrase_is_required_and_the_words_around_it_are_not(store):
     save(store, "not.md", "Merkezi limit teoremi", "Limit teoremi", "Merkezi sinir sistemi")
 
@@ -159,6 +166,13 @@ def test_a_short_word_is_not_taken_for_an_inflected_shorter_one(store):
     save(store, "not.md", "Önce yap, sonra bırak", "Verinin yapısı")
 
     assert texts(search(store, "yapı")) == ["Verinin yapısı"]
+
+
+def test_a_number_is_found_with_and_without_a_unit_behind_it(store):
+    found = ["Yerçekimi ivmesi 9,81 alınır", "İvme 9,81m/s² olur"]
+    save(store, "not.md", *found, "Ölçülen ivme 9,812 oldu")
+
+    assert sorted(texts(search(store, "9,81"))) == sorted(found)
 
 
 def test_a_number_that_does_not_occur_is_not_required(store):
@@ -226,6 +240,7 @@ def test_empty_index(tmp_path):
         ("dış", "Burada dış var", "Burada diş var"),
         ("açının", "Bir açı çizilir", "Bir acı duyulur"),
         ("SUT", "Fiyatı SUT belirler", "Sütü, sütü ve yine sütü"),
+        ("2,75", "Ölçümlerin ortalaması 2.75 metre çıktı", "2 + 75, 2 + 75"),
         # words side by side before words far apart
         (
             "etkin süre",

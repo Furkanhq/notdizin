@@ -52,6 +52,7 @@ from notdizin.topics import topic_key
 OLLAMA_URL = "http://127.0.0.1:11434"
 _OLLAMA_SECONDS = 600  # nothing arrives before the whole answer is written
 _CONTEXT_TOKENS = 8192  # Ollama silently cuts a longer prompt, its own default is smaller
+_ANSWER_TOKENS = 4096  # with the thoughts; a small model may repeat itself until it is stopped
 _PROMPT_CHARS = 14_000  # Turkish needs a token for every 2-3 characters; leaves room to answer
 
 _SEARCH_HITS = 20
@@ -239,7 +240,8 @@ _ASKS = re.compile(r"(?:\?|…|\.{3})(?:\W*\([^()]*\))?\W*$|_{3,}|\.{4,}")
 _OPTION = re.compile(r"\(?[a-eA-E][.)]\s")
 _OPTIONS = re.compile(r"\(?[aA]\)\s|a\.\s|A\.\s.*?\sB\.\s", re.S)
 _GAP = re.compile(r"_{3,}|\.{4,}")
-_OMISSION = re.compile(r"\([\s._…]+\)|(?:^|\s)…$|(?:^|[^\s,;]\s)…\s")  # not "1, 2, 3, … diye"
+# A gap, too, except in a quotation. But neither "1, 2, 3, … diye" nor "kur(...)" has one.
+_OMISSION = re.compile(r"(?<!\w)\([\s._…]+\)|(?:^|\s)…$|(?:^|[^\s,;]\s)…\s")
 _QUOTED = re.compile(r"[\"“«][^\"”»]*[\"”»]")
 
 # The patterns below are matched against folded text: lower case, no diacritics.
@@ -790,7 +792,11 @@ def _chat(url: str, model: str, system: str, user: str) -> str:
         "model": model,
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
         "stream": False,
-        "options": {"temperature": 0, "num_ctx": _CONTEXT_TOKENS},
+        "options": {
+            "temperature": 0,
+            "num_ctx": _CONTEXT_TOKENS,
+            "num_predict": _ANSWER_TOKENS,
+        },
     }
     request = urllib.request.Request(
         f"{url}/api/chat", json.dumps(body).encode(), {"Content-Type": "application/json"}
@@ -846,6 +852,8 @@ def _cited_sentences(
                     cited |= _fitting(part, _terms(clause, language), contents)
                 clause = part
             text = _CITATION.sub("", sentence)
+            if any(text == earlier.text for earlier in kept):
+                continue
             if cited:
                 kept.append(SummarySentence(text, [passages[n].citation for n in sorted(cited)]))
             elif len(_terms(text, language)) > 2 and not text.endswith(":"):  # not just "Özet:"

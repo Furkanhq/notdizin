@@ -124,7 +124,7 @@ dosyada çalışır.
 - **Özet.** En çok bilgi veren cümleler seçilir ama yeniden yazılmaz, bu yüzden özette notlarınızda
   olmayan bir bilgi bulunmaz. Akıcı bir metin isterseniz özeti bilgisayarınızdaki bir
   [Ollama](https://ollama.com) modeline yazdırabilirsiniz:
-  `notdizin ozetle integral.pdf --ollama llama3.2`. Geçerli kaynak göstermeyen cümleler atılır, yine de
+  `notdizin ozetle integral.pdf --ollama gemma3:4b`. Geçerli kaynak göstermeyen cümleler atılır, yine de
   modelin yazdığını kaynağından denetleyin.
 
 ## Taranmış sayfalar ve el yazısı
@@ -142,10 +142,10 @@ Apple M4 işlemcili bir Mac'te:
 
 | İş | Süre |
 | --- | --- |
-| 45 PDF, 3.791 sayfa: slaytlar, tezler, makaleler, çalışma kâğıtları (metin tanıma dâhil) | 25 sn |
-| 4.234 sayfalık tek bir PDF | 62 sn |
+| 45 PDF, 3.791 sayfa: slaytlar, tezler, makaleler, çalışma kâğıtları (metin tanıma dâhil) | 26 sn |
+| 4.234 sayfalık tek bir PDF | 50 sn |
 | 121 kısa not (120 Markdown, 1 PDF) | 1 sn |
-| Hiçbir dosya değişmemişse yeniden tarama | 0,2 sn |
+| Hiçbir dosya değişmemişse yeniden tarama | 0,1 sn |
 | 45 PDF'lik klasörde bir arama (programın açılışı hariç) | 10–90 ms |
 
 Arama, örnek notlarda 30 sorguyla ölçülür: çekimli, Türkçe harfsiz ve yanlış yazılmış sözcükler,

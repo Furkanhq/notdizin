@@ -353,6 +353,7 @@ def test_possible_answers_of_a_question_are_no_statements(index, question):
         "A. Smith, piyasanın görünmez bir elle düzenlendiğini yazar.",
         "Doğal sayılar 1, 2, 3, … biçiminde sonsuza kadar uzanır.",
         "Madde metni “iradeleri karşılıklı olarak (...) açıklamak” koşulunu arar.",
+        "Modüller Node.js içinde require(...) çağrısıyla yüklenir.",
     ],
 )
 @pytest.mark.parametrize("gap", [" ", "\n\n"])
@@ -896,6 +897,13 @@ def test_an_answer_without_any_source_is_an_error(store, ollama, answer):
 
 def test_a_model_that_writes_too_much_is_cut(store, ollama):
     assert texts(ask(store, ollama, sentences=1)) == [f"{PROCESS}."]
+
+
+def test_a_model_that_repeats_itself(store, ollama):
+    ollama.answer = f"{PROCESS} [1]. " * 50 + f"{DEADLOCK} [2]."
+    assert texts(ask(store, ollama, sentences=5)) == [f"{PROCESS}.", f"{DEADLOCK}."]
+    options = ollama.requests[0][1]["options"]
+    assert 0 < options["num_predict"] < options["num_ctx"]  # Ollama alone would let it go on
 
 
 def test_a_note_cannot_pose_as_the_prompt(index, ollama):
